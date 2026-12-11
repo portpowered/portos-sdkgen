@@ -230,3 +230,16 @@ func errorEnums(types map[string]*ir.Type) (codes, families []ir.EnumValue) {
 	}
 	return codes, families
 }
+
+// Marshal renders the IR as portos.ir.json: two-space indented, HTML characters unescaped,
+// map keys sorted (encoding/json), trailing newline. Same document in, same bytes out.
+func Marshal(doc *ir.Document) ([]byte, error) {
+	var buf bytes.Buffer
+	enc := json.NewEncoder(&buf)
+	enc.SetEscapeHTML(false)
+	enc.SetIndent("", "  ")
+	if err := enc.Encode(doc); err != nil {
+		return nil, err
+	}
+	return buf.Bytes(), nil
+}

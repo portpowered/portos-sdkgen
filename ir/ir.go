@@ -197,14 +197,14 @@ type Response struct {
 }
 
 type Pagination struct {
-	RequestParam  string `json:"requestParam"`            // "nextToken"
-	ResponseField string `json:"responseField"`           // "nextToken"
+	RequestParam  string `json:"requestParam"`  // "nextToken"
+	ResponseField string `json:"responseField"` // "nextToken"
 	// ResponseContainer is the object field of the success type that holds ResponseField
 	// (e.g. "paginationContext" -> body.paginationContext.nextToken); empty when ResponseField
 	// is a top-level field of the success type. Added in IR v1 (backward-compatible).
 	ResponseContainer string `json:"responseContainer,omitempty"`
-	ItemsField    string `json:"itemsField"`              // the array field holding the page's items
-	PageSizeParam string `json:"pageSizeParam,omitempty"` // "maxResults"
+	ItemsField        string `json:"itemsField"`              // the array field holding the page's items
+	PageSizeParam     string `json:"pageSizeParam,omitempty"` // "maxResults"
 }
 
 // Capability is one capability interface version.

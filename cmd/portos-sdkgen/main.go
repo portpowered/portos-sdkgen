@@ -13,6 +13,7 @@ import (
 
 	"github.com/portpowered/portos-sdkgen/emit"
 	"github.com/portpowered/portos-sdkgen/internal/build"
+	"github.com/portpowered/portos-sdkgen/internal/diff"
 	"github.com/portpowered/portos-sdkgen/ir"
 )
 
@@ -50,15 +51,22 @@ func runIR(args []string) error {
 	fs.StringVar(&in.ContractVersion, "contract-version", "", "reference-data version")
 	out := fs.String("out", "portos.ir.json", "output IR file")
 	_ = fs.Parse(args)
+	if in.OpenAPIPath == "" || in.CapabilitiesPath == "" || in.ContractVersion == "" {
+		return fmt.Errorf("ir: --openapi, --capabilities and --contract-version are required")
+	}
 	doc, err := build.Build(in)
 	if err != nil {
 		return err
 	}
-	b, err := json.MarshalIndent(doc, "", "  ")
+	b, err := build.Marshal(doc)
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(*out, append(b, '\n'), 0o644)
+	if err := os.WriteFile(*out, b, 0o644); err != nil {
+		return err
+	}
+	fmt.Fprintf(os.Stderr, "wrote %s: %d types, %d operations, %d capabilities\n", *out, len(doc.Types), len(doc.Operations), len(doc.Capabilities))
+	return nil
 }
 
 func readIR(path string) (*ir.Document, error) {
@@ -96,5 +104,22 @@ func runEmit(args []string) error {
 }
 
 func runDiff(args []string) error {
-	return fmt.Errorf("diff: not implemented")
+	fs := flag.NewFlagSet("diff", flag.ExitOnError)
+	oldPath := fs.String("old", "", "previous IR file")
+	newPath := fs.String("new", "", "new IR file")
+	_ = fs.Parse(args)
+	if *oldPath == "" || *newPath == "" {
+		return fmt.Errorf("diff: --old and --new are required")
+	}
+	oldDoc, err := readIR(*oldPath)
+	if err != nil {
+		return err
+	}
+	newDoc, err := readIR(*newPath)
+	if err != nil {
+		return err
+	}
+	level, changes := diff.Compare(oldDoc, newDoc)
+	_, err = fmt.Print(diff.Format(level, changes))
+	return err
 }
