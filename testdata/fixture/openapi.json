@@ -269,7 +269,28 @@
         "x-go-type": "Message",
         "oneOf": [{ "$ref": "#/components/schemas/PowerInterfaceTurnOnMessageEnvelope" }]
       },
-      "portosIdentifier": { "type": "string", "description": "A Port OS identifier." }
+      "portosIdentifier": { "type": "string", "description": "A Port OS identifier." },
+      "configuration": {
+        "title": "CalendarProviderCapabilityInterfaceConfiguration",
+        "x-namespace": "port1/systems/zero/capability-interfaces/calendar-provider",
+        "x-name": "calendar-provider",
+        "x-version": "1.0",
+        "x-type": "configuration",
+        "type": "object",
+        "properties": { "calendarId": { "type": "string" } }
+      },
+      "configuration-2": {
+        "title": "ContactsProviderCapabilityInterfaceConfiguration",
+        "x-namespace": "port1/systems/zero/capability-interfaces/contacts-provider",
+        "x-name": "contacts-provider",
+        "x-version": "1.0",
+        "x-type": "configuration",
+        "type": "object",
+        "additionalProperties": false
+      },
+      "status-info": { "title": "ServiceStatus", "type": "object", "properties": { "ok": { "type": "boolean" } } },
+      "item": { "type": "object", "properties": { "id": { "type": "string" } } },
+      "item-2": { "type": "object", "properties": { "sku": { "type": "string" } } }
     }
   }
 }

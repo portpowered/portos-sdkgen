@@ -173,6 +173,29 @@ func TestFixtureRules(t *testing.T) {
 	if a := types["PortosIdentifier"]; a == nil || a.Kind != ir.KindAlias || a.Target.Primitive != "string" {
 		t.Errorf("PortosIdentifier = %+v", a)
 	}
+	// Component keys that are not identifiers, or bundler collision families, get derived names.
+	for src, want := range map[string]string{
+		"#/components/schemas/configuration":   "CalendarProviderConfiguration",
+		"#/components/schemas/configuration-2": "ContactsProviderConfiguration",
+		"#/components/schemas/status-info":     "ServiceStatus",
+		"#/components/schemas/item":            "Item",
+		"#/components/schemas/item-2":          "Item2",
+	} {
+		found := ""
+		for _, ty := range doc.Types {
+			if ty.Source == src {
+				found = ty.Name
+			}
+		}
+		if found != want {
+			t.Errorf("%s named %q, want %q", src, found, want)
+		}
+	}
+	for _, ty := range doc.Types {
+		if !identRE.MatchString(ty.Name) {
+			t.Errorf("type name %q is not an identifier", ty.Name)
+		}
+	}
 	// Capabilities.
 	if len(doc.Capabilities) != 2 || doc.Capabilities[0].Name != "air-quality-sensor" {
 		t.Fatalf("capabilities not sorted: %+v", doc.Capabilities)
@@ -300,4 +323,32 @@ func TestRealContract(t *testing.T) {
 		t.Error("two builds differ")
 	}
 	t.Logf("types=%d operations=%d capabilities=%d bytes=%d", len(doc.Types), len(doc.Operations), len(doc.Capabilities), len(a))
+}
+
+// TestMainContract builds monorepo main's contract (_contract/main) when the workspace has it.
+func TestMainContract(t *testing.T) {
+	dir := "../../../_contract/main"
+	in := Input{
+		OpenAPIPath:      filepath.Join(dir, "openapi.json"),
+		CapabilitiesPath: filepath.Join(dir, "capabilities.json"),
+		ContractPackage:  "@portpowered/reference-data",
+		ContractVersion:  "0.5.27+main",
+	}
+	if _, err := os.Stat(in.OpenAPIPath); err != nil {
+		t.Skip("main contract not present:", err)
+	}
+	doc, err := Build(in) // Build validates: identifier names, no dangling refs
+	if err != nil {
+		t.Fatal(err)
+	}
+	names := map[string]bool{}
+	for _, ty := range doc.Types {
+		names[ty.Name] = true
+	}
+	for _, n := range []string{"CalendarProviderConfiguration", "ContactsProviderConfiguration", "TextConfiguration"} {
+		if !names[n] {
+			t.Errorf("type %s missing (bundler 'configuration-N' components)", n)
+		}
+	}
+	t.Logf("types=%d operations=%d capabilities=%d", len(doc.Types), len(doc.Operations), len(doc.Capabilities))
 }

@@ -90,10 +90,23 @@ func BuildBytes(oasBytes, capBytes []byte, pkg, version string) (*ir.Document, e
 	}
 	b.oas = &doc{root: spec, openapi: true}
 
-	// 1. Reserve every component name first, so inline names never take them.
+	// 1. Reserve every component name first, so inline names never take them. Plain
+	// identifier keys go first; keys that need a derived name (see componentNames) come
+	// second, so a derived name never takes a spec name.
+	derived := map[string][]string{}
 	for _, k := range sortedKeys(b.schemas) {
+		if cands := componentCandidates(k, asObj(b.schemas[k]), b.schemas); cands != nil {
+			derived[k] = cands
+			continue
+		}
 		src := loc{d: b.oas, ptr: []string{"components", "schemas", k}}.source()
 		b.compName[k] = b.names.claim(upperFirst(k), src)
+	}
+	for _, k := range sortedKeys(b.schemas) {
+		if cands, ok := derived[k]; ok {
+			src := loc{d: b.oas, ptr: []string{"components", "schemas", k}}.source()
+			b.compName[k] = b.names.claimFirst(cands, src)
+		}
 	}
 
 	// 2. Operations (decides which components only excluded operations use).

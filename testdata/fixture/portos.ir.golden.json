@@ -4,7 +4,7 @@
     "package": "@portpowered/reference-data",
     "version": "0.0.0-fixture",
     "apiVersion": "1.0",
-    "specHash": "sha256:495aa7f6075d0da306b77999edf479e4c8249108020406a47245954fa1cd9def"
+    "specHash": "sha256:9167e56e67397984530288ef57e1cfbf2a0cc162c52bce8e385ded3435bdcb1c"
   },
   "servers": [
     {
@@ -179,6 +179,20 @@
       ]
     },
     {
+      "name": "CalendarProviderConfiguration",
+      "source": "#/components/schemas/configuration",
+      "kind": "object",
+      "fields": [
+        {
+          "name": "calendarId",
+          "type": {
+            "kind": "primitive",
+            "primitive": "string"
+          }
+        }
+      ]
+    },
+    {
       "name": "CapabilityRequestMessage",
       "source": "#/components/schemas/CapabilityRequestMessage",
       "kind": "union",
@@ -188,6 +202,11 @@
           "ref": "PowerInterfaceTurnOnMessageEnvelope"
         }
       ]
+    },
+    {
+      "name": "ContactsProviderConfiguration",
+      "source": "#/components/schemas/configuration-2",
+      "kind": "object"
     },
     {
       "name": "Credential",
@@ -599,6 +618,34 @@
       ]
     },
     {
+      "name": "Item",
+      "source": "#/components/schemas/item",
+      "kind": "object",
+      "fields": [
+        {
+          "name": "id",
+          "type": {
+            "kind": "primitive",
+            "primitive": "string"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Item2",
+      "source": "#/components/schemas/item-2",
+      "kind": "object",
+      "fields": [
+        {
+          "name": "sku",
+          "type": {
+            "kind": "primitive",
+            "primitive": "string"
+          }
+        }
+      ]
+    },
+    {
       "name": "MessageHeader",
       "source": "#/components/schemas/MessageHeader",
       "kind": "object",
@@ -795,6 +842,20 @@
       "name": "PowerTurnOffMessage",
       "source": "capability:power@1.0/messages/turn-off",
       "kind": "object"
+    },
+    {
+      "name": "ServiceStatus",
+      "source": "#/components/schemas/status-info",
+      "kind": "object",
+      "fields": [
+        {
+          "name": "ok",
+          "type": {
+            "kind": "primitive",
+            "primitive": "boolean"
+          }
+        }
+      ]
     },
     {
       "name": "TokenBase",

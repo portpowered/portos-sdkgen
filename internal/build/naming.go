@@ -1,6 +1,7 @@
 package build
 
 import (
+	"regexp"
 	"strconv"
 	"strings"
 	"unicode"
@@ -10,7 +11,11 @@ import (
 // PascalCase name derived only from its location, so the same contract always yields the
 // same names:
 //
-//	component schema X                  -> X (first letter upper-cased)
+//	component schema X                  -> X (first letter upper-cased); a key that is not an
+//	                                       identifier or belongs to a bundler collision family
+//	                                       ("configuration", "configuration-2", ...) is named by
+//	                                       componentCandidates: Pascal(x-name) + "Configuration"
+//	                                       for capability configurations, else its title, else Pascal(X)
 //	property f of a type named P        -> P + Pascal(f)
 //	array items of a schema named H     -> H + "Item"
 //	map values of a schema named H      -> H + "Value"
@@ -98,12 +103,57 @@ func lowerCamel(s string) string {
 	return b.String()
 }
 
+// identRE is the shape of every IR type name.
+var identRE = regexp.MustCompile(`^[A-Z][A-Za-z0-9]*$`)
+
+// bundlerSuffixRE matches the "-<n>" suffix a spec bundler adds when two files define a
+// schema with the same name ("configuration", "configuration-2", ...).
+var bundlerSuffixRE = regexp.MustCompile(`^(.+)-[0-9]+$`)
+
+// componentCandidates returns nil when component key k keeps its own name (upperFirst(k)
+// is an identifier and k is not part of a bundler collision family). Otherwise it returns
+// the names to try, most meaningful first:
+//
+//  1. a capability configuration (x-type "configuration" with x-name) -> Pascal(x-name) + "Configuration"
+//  2. the schema's title, when it is an identifier
+//  3. Pascal(k) ("configuration-2" -> "Configuration2"), the last resort
+func componentCandidates(k string, s obj, all obj) []string {
+	family := false
+	if m := bundlerSuffixRE.FindStringSubmatch(k); m != nil {
+		_, family = all[m[1]]
+	} else {
+		_, family = all[k+"-2"]
+	}
+	if !family && identRE.MatchString(upperFirst(k)) {
+		return nil
+	}
+	var cands []string
+	if str(s, "x-type") == "configuration" && str(s, "x-name") != "" {
+		cands = append(cands, pascal(str(s, "x-name"))+"Configuration")
+	}
+	if t := str(s, "title"); identRE.MatchString(t) {
+		cands = append(cands, t)
+	}
+	return append(cands, pascal(k))
+}
+
 // names hands out unique type names.
 type names struct {
 	owner map[string]string // name -> source that owns it
 }
 
 func newNames() *names { return &names{owner: map[string]string{}} }
+
+// claimFirst claims the first free candidate, else the first with a numeric suffix.
+func (n *names) claimFirst(cands []string, source string) string {
+	for _, c := range cands {
+		if o, ok := n.owner[c]; !ok || o == source {
+			n.owner[c] = source
+			return c
+		}
+	}
+	return n.claim(cands[0], source)
+}
 
 // claim returns a unique name for source, starting from hint.
 func (n *names) claim(hint, source string) string {

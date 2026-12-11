@@ -25,6 +25,9 @@ func Validate(d *ir.Document) error {
 			bad("type with empty name (%s)", t.Source)
 			continue
 		}
+		if !identRE.MatchString(t.Name) {
+			bad("type name %q (%s) is not an identifier matching %s", t.Name, t.Source, identRE)
+		}
 		if _, dup := types[t.Name]; dup {
 			bad("duplicate type %s", t.Name)
 		}

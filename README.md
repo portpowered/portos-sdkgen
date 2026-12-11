@@ -64,7 +64,10 @@ The package comment of [`ir/ir.go`](ir/ir.go) is the contract emitters rely on. 
 - **Objects** with properties, or with `additionalProperties: false`, are named object types; a schema with only
   `additionalProperties` is a map; `{"type": "object"}` alone is a map of `any`. Fields are sorted by wire name.
 - **Component schemas** keep their names (first letter upper-cased). A component that is not an object, enum or union
-  (a named string, list or map) is an `alias` type.
+  (a named string, list or map) is an `alias` type. A key that is not an identifier, or that belongs to a bundler
+  collision family (`configuration`, `configuration-2`, ...), gets a derived name: `<Interface>Configuration` from
+  `x-name` for capability configurations (e.g. `ContactsProviderConfiguration`), else its `title`, else the
+  PascalCase key (`item-2` -> `Item2`). Every type name matches `^[A-Z][A-Za-z0-9]*$`; the build fails otherwise.
 - **`x-go-type`** on an inline schema that names a component (the 198 capability-envelope `header` objects say
   `MessageHeader`) is a reference to that component.
 - **Names** of anonymous schemas come only from their location, in PascalCase:
