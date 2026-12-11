@@ -144,6 +144,7 @@
     {"operationId": "ping", "group": "infrastructure", "tag": "Infrastructure", "httpMethod": "GET", "path": "/ping",
       "responses": [{"status": "200"}], "auth": "none", "idempotent": true},
     {"operationId": "sendMessage", "group": "messages", "tag": "Messages", "httpMethod": "POST", "path": "/messages",
+      "headerParams": [{"name": "Idempotency-Key", "description": "Client-chosen retry key.", "type": {"kind": "primitive", "primitive": "string"}, "required": true}],
       "requestBody": {"contentType": "application/json", "type": {"kind": "ref", "ref": "CreateMessageRequest"}, "required": true},
       "responses": [{"status": "200", "contentType": "application/json", "type": {"kind": "ref", "ref": "CreateMessageResponse"}}],
       "success": {"kind": "ref", "ref": "CreateMessageResponse"}, "auth": "bearer", "scopes": ["message:send"], "idempotent": false},

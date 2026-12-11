@@ -115,6 +115,12 @@ func (g *gen) paramFields(op *ir.Operation) []paramField {
 			if n == "" {
 				n = "Param"
 			}
+			if in == "header" && strings.EqualFold(p.Name, "Idempotency-Key") {
+				// The Doer fills in a fresh key per call when this is unset, so callers never
+				// have to; a caller-supplied key wins.
+				p.Required = false
+				p.Description = strings.TrimSpace(p.Description + "\n\nOptional here: when unset the client sends a fresh key per call, reused across that call's retries.")
+			}
 			pf := paramField{p: p, in: in, field: used.unique(n), typ: goType(p.Type, "models.")}
 			if !p.Required && in != "path" {
 				switch g.shapeOf(p.Type) {

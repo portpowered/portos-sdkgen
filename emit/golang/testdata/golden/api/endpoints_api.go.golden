@@ -134,6 +134,8 @@ func (s *EndpointsService) EnumerateAll(ctx context.Context, params *EnumerateEn
 
 // UpsertEndpointParams holds the parameters of upsertEndpoint.
 type UpsertEndpointParams struct {
+	// Optional here: when unset the client sends a fresh key per call, reused across that call's retries.
+	//
 	// Header parameter "Idempotency-Key".
 	IdempotencyKey *string
 }

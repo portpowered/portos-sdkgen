@@ -4,6 +4,7 @@ package api
 
 import (
 	"context"
+	"net/http"
 
 	"github.com/portpowered/portos-go/generated/models"
 )
@@ -13,16 +14,33 @@ type MessagesService struct {
 	doer Doer
 }
 
+// SendMessageParams holds the parameters of sendMessage.
+type SendMessageParams struct {
+	// Client-chosen retry key.
+	//
+	// Optional here: when unset the client sends a fresh key per call, reused across that call's retries.
+	//
+	// Header parameter "Idempotency-Key".
+	IdempotencyKey *string
+}
+
 // Send calls sendMessage: POST /messages.
 //
 // OAuth scopes: message:send.
-func (s *MessagesService) Send(ctx context.Context, body *models.CreateMessageRequest) (*models.CreateMessageResponse, error) {
+func (s *MessagesService) Send(ctx context.Context, params *SendMessageParams, body *models.CreateMessageRequest) (*models.CreateMessageResponse, error) {
 	var out models.CreateMessageResponse
+	if params == nil {
+		params = &SendMessageParams{}
+	}
 	if body == nil {
 		return nil, missing("sendMessage", "body")
 	}
 	req := &Request{OperationID: "sendMessage", Method: "POST", PathTemplate: "/messages", Auth: true, Idempotent: false}
 	req.Path = "/messages"
+	req.Header = http.Header{}
+	if params.IdempotencyKey != nil {
+		setHeader(req.Header, "Idempotency-Key", *params.IdempotencyKey)
+	}
 	req.Body = body
 	req.ContentType = "application/json"
 	if err := s.doer.Do(ctx, req, &out); err != nil {
