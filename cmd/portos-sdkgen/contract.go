@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"flag"
 	"fmt"
 	"net/http"
@@ -26,13 +27,31 @@ func fetchIR(ctx context.Context, f contract.Fetcher, versionOrTag string) (*ir.
 	if err != nil {
 		return nil, err
 	}
-	return build.Build(build.Input{
+	doc, err := build.Build(build.Input{
 		OpenAPI:         rel.OpenAPI,
 		Capabilities:    rel.Capabilities,
 		ContractPackage: contract.Package,
 		ContractVersion: rel.Version,
 		Warn:            func(msg string) { fmt.Fprintln(os.Stderr, "warning:", msg) },
 	})
+	if err != nil {
+		return nil, err
+	}
+	return roundTrip(doc)
+}
+
+// roundTrip gives the document exactly the values an emitter sees when it reads an IR file
+// (`ir` then `emit`): the builder keeps numbers as json.Number, a decoded file has float64.
+func roundTrip(doc *ir.Document) (*ir.Document, error) {
+	b, err := build.Marshal(doc)
+	if err != nil {
+		return nil, err
+	}
+	var out ir.Document
+	if err := json.Unmarshal(b, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 func writeIR(doc *ir.Document, path string) error {
