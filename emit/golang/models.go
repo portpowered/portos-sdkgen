@@ -159,10 +159,10 @@ func goType(r ir.TypeRef, q string) string {
 type shape int
 
 const (
-	shapeScalar shape = iota // string, number, bool, enum: optional -> pointer
-	shapeStruct              // object: optional -> pointer
-	shapeUnion               // union struct: optional -> omitzero
-	shapeNilable             // slice, map, any: optional -> omitempty
+	shapeScalar  shape = iota // string, number, bool, enum: optional -> pointer
+	shapeStruct               // object: optional -> pointer
+	shapeUnion                // union struct: optional -> omitzero
+	shapeNilable              // slice, map, any: optional -> omitempty
 )
 
 func (g *gen) shapeOf(r ir.TypeRef) shape {

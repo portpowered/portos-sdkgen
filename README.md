@@ -106,15 +106,43 @@ The package comment of [`ir/ir.go`](ir/ir.go) is the contract emitters rely on. 
 
 ## How SDK repos regenerate
 
-Each SDK repo owns a `generated/` folder that only `portos-sdkgen emit` writes. When a new
-`@portpowered/reference-data` version lands (a Renovate PR in the SDK repo):
+Each SDK repo owns a generated folder that only `portos-sdkgen` writes, and a `contract.json` that records where it
+came from:
 
-1. Build the IR from the new contract with `portos-sdkgen ir ... --out new.ir.json` (later releases of the contract
-   package ship the IR itself).
-2. Run `portos-sdkgen diff --old <committed IR> --new new.ir.json`. Use its first line for the commit type:
-   `feat!:` for `breaking`, `feat:` for `feature`, `fix:` or `chore:` for `none`.
-3. Run `portos-sdkgen emit --lang <lang> --ir new.ir.json --out generated`, commit `generated/` and the new IR, and
-   let CI run the unit tests, conformance replay and examples.
+```json
+{
+  "referenceData": "0.5.28",
+  "sdkgen": "<portos-sdkgen commit or module version>"
+}
+```
+
+Three commands read the contract straight from the npm registry (the tarball is checked against the registry's
+sha512 integrity; nothing else in the package is unpacked):
+
+```sh
+# Resolve a version or dist-tag; with --out, also build that release's IR.
+portos-sdkgen contract --version next [--out portos.ir.json]
+
+# Emit an SDK from the release contract.json names (what each SDK's CI runs, then `git status` must be clean).
+portos-sdkgen generate --config contract.json --lang go --out generated
+
+# Move to the newest release a dist-tag names: if it is newer than contract.json's, build both IRs, diff them,
+# emit, and rewrite contract.json. Prints key=value lines for $GITHUB_OUTPUT.
+portos-sdkgen update --config contract.json --tag next --lang go --out generated --summary summary.md
+```
+
+`update` prints `changed=true|false`, `previous`, `version` and, when changed, `level` (`breaking`, `feature`,
+`none`) and `prefix` (`feat!`, `feat`, `fix`): the conventional-commit type of the update commit.
+
+SDK repos run the generator pinned by `contract.json`'s `sdkgen` field, so a generator change reaches an SDK only when
+that pin moves:
+
+```sh
+go run github.com/portpowered/portos-sdkgen/cmd/portos-sdkgen@<sdkgen> generate --lang go --out generated
+```
+
+Each SDK has a daily `contract-update` workflow that runs `update`, then the SDK's own build and tests, and proposes
+the result as a pull request (see the SDK repo's `RELEASING.md`).
 
 ## Tests
 

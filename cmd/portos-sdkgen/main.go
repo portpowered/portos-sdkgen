@@ -3,6 +3,9 @@
 //	portos-sdkgen ir   --openapi openapi.json --capabilities capabilities.json --contract-version 0.5.27 --out portos.ir.json
 //	portos-sdkgen emit --lang go|ts|python|rust --ir portos.ir.json --out <sdk>/generated
 //	portos-sdkgen diff --old old.ir.json --new new.ir.json   (prints "breaking", "feature" or "none" and the changes)
+//	portos-sdkgen contract --version 0.5.28|next [--out portos.ir.json]   (downloads a reference-data release from npm)
+//	portos-sdkgen generate --config contract.json --lang go --out generated   (emits from the release contract.json names)
+//	portos-sdkgen update   --config contract.json --tag next --lang go --out generated   (moves to a newer release)
 package main
 
 import (
@@ -29,6 +32,12 @@ func main() {
 		err = runEmit(os.Args[2:])
 	case "diff":
 		err = runDiff(os.Args[2:])
+	case "contract":
+		err = runContract(os.Args[2:])
+	case "generate":
+		err = runGenerate(os.Args[2:])
+	case "update":
+		err = runUpdate(os.Args[2:])
 	default:
 		usage()
 	}
@@ -39,7 +48,7 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: portos-sdkgen ir|emit|diff [flags]")
+	fmt.Fprintln(os.Stderr, "usage: portos-sdkgen ir|emit|diff|contract|generate|update [flags]")
 	os.Exit(2)
 }
 

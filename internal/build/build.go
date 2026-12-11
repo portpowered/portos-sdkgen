@@ -22,8 +22,11 @@ import (
 type Input struct {
 	OpenAPIPath      string // generated/openapi/openapi.json
 	CapabilitiesPath string // generated/capabilities/capabilities.json
-	ContractPackage  string // "@portpowered/reference-data"
-	ContractVersion  string // e.g. "0.5.27"
+	// OpenAPI and Capabilities, when set, are the contract files' bytes; the paths are then not read.
+	OpenAPI         []byte
+	Capabilities    []byte
+	ContractPackage string // "@portpowered/reference-data"
+	ContractVersion string // e.g. "0.5.27"
 	// Warn, if set, receives non-fatal findings (e.g. an OpenAPI capability component that
 	// does not match capabilities.json and was therefore not reused).
 	Warn func(msg string)
@@ -54,13 +57,17 @@ func (b *builder) fail(format string, args ...any) {
 
 // Build reads the contract and returns the IR document.
 func Build(in Input) (*ir.Document, error) {
-	oasBytes, err := os.ReadFile(in.OpenAPIPath)
-	if err != nil {
-		return nil, err
+	oasBytes, capBytes := in.OpenAPI, in.Capabilities
+	var err error
+	if oasBytes == nil {
+		if oasBytes, err = os.ReadFile(in.OpenAPIPath); err != nil {
+			return nil, err
+		}
 	}
-	capBytes, err := os.ReadFile(in.CapabilitiesPath)
-	if err != nil {
-		return nil, err
+	if capBytes == nil {
+		if capBytes, err = os.ReadFile(in.CapabilitiesPath); err != nil {
+			return nil, err
+		}
 	}
 	return buildBytes(oasBytes, capBytes, in.ContractPackage, in.ContractVersion, in.Warn)
 }
