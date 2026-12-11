@@ -164,7 +164,10 @@ type Operation struct {
 	// Auth is "none" when the operation has an empty security requirement, else "bearer".
 	Auth   string   `json:"auth"`
 	Scopes []string `json:"scopes,omitempty"`
-	// Pagination is set when the operation takes nextToken and returns nextToken plus one array field.
+	// Pagination is set when the operation takes a nextToken query parameter and its success
+	// object returns nextToken (top-level, or inside one object field: see
+	// Pagination.ResponseContainer) plus exactly one items array (a field named "errors",
+	// which carries partial failures, is not counted).
 	Pagination *Pagination `json:"pagination,omitempty"`
 	// Idempotent is true for GET, HEAD, PUT, DELETE and for operations taking an Idempotency-Key header.
 	Idempotent bool `json:"idempotent"`
@@ -196,6 +199,10 @@ type Response struct {
 type Pagination struct {
 	RequestParam  string `json:"requestParam"`            // "nextToken"
 	ResponseField string `json:"responseField"`           // "nextToken"
+	// ResponseContainer is the object field of the success type that holds ResponseField
+	// (e.g. "paginationContext" -> body.paginationContext.nextToken); empty when ResponseField
+	// is a top-level field of the success type. Added in IR v1 (backward-compatible).
+	ResponseContainer string `json:"responseContainer,omitempty"`
 	ItemsField    string `json:"itemsField"`              // the array field holding the page's items
 	PageSizeParam string `json:"pageSizeParam,omitempty"` // "maxResults"
 }

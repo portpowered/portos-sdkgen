@@ -12,20 +12,9 @@ import (
 	"os"
 
 	"github.com/portpowered/portos-sdkgen/emit"
-	"github.com/portpowered/portos-sdkgen/emit/golang"
-	"github.com/portpowered/portos-sdkgen/emit/python"
-	"github.com/portpowered/portos-sdkgen/emit/rust"
-	"github.com/portpowered/portos-sdkgen/emit/typescript"
 	"github.com/portpowered/portos-sdkgen/internal/build"
 	"github.com/portpowered/portos-sdkgen/ir"
 )
-
-var emitters = map[string]func(*ir.Document, emit.Options) error{
-	"go":     golang.Emit,
-	"ts":     typescript.Emit,
-	"python": python.Emit,
-	"rust":   rust.Emit,
-}
 
 func main() {
 	if len(os.Args) < 2 {
