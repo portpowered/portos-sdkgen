@@ -24,6 +24,9 @@ type Input struct {
 	CapabilitiesPath string // generated/capabilities/capabilities.json
 	ContractPackage  string // "@portpowered/reference-data"
 	ContractVersion  string // e.g. "0.5.27"
+	// Warn, if set, receives non-fatal findings (e.g. an OpenAPI capability component that
+	// does not match capabilities.json and was therefore not reused).
+	Warn func(msg string)
 }
 
 type builder struct {
@@ -36,6 +39,13 @@ type builder struct {
 	names    *names
 	types    map[string]*ir.Type
 	errs     []string
+	warnFn   func(string)
+}
+
+func (b *builder) warn(format string, args ...any) {
+	if b.warnFn != nil {
+		b.warnFn(fmt.Sprintf(format, args...))
+	}
 }
 
 func (b *builder) fail(format string, args ...any) {
@@ -52,7 +62,7 @@ func Build(in Input) (*ir.Document, error) {
 	if err != nil {
 		return nil, err
 	}
-	return BuildBytes(oasBytes, capBytes, in.ContractPackage, in.ContractVersion)
+	return buildBytes(oasBytes, capBytes, in.ContractPackage, in.ContractVersion, in.Warn)
 }
 
 func decode(b []byte, what string) (any, error) {
@@ -67,6 +77,10 @@ func decode(b []byte, what string) (any, error) {
 
 // BuildBytes builds the IR from the raw contract files.
 func BuildBytes(oasBytes, capBytes []byte, pkg, version string) (*ir.Document, error) {
+	return buildBytes(oasBytes, capBytes, pkg, version, nil)
+}
+
+func buildBytes(oasBytes, capBytes []byte, pkg, version string, warn func(string)) (*ir.Document, error) {
 	specAny, err := decode(oasBytes, "openapi.json")
 	if err != nil {
 		return nil, err
@@ -80,6 +94,7 @@ func BuildBytes(oasBytes, capBytes []byte, pkg, version string) (*ir.Document, e
 		return nil, errors.New("openapi.json: not an object")
 	}
 	b := &builder{
+		warnFn:   warn,
 		spec:     spec,
 		schemas:  asObj(asObj(spec["components"])["schemas"]),
 		compName: map[string]string{},

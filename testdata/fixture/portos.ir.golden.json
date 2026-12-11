@@ -4,7 +4,7 @@
     "package": "@portpowered/reference-data",
     "version": "0.0.0-fixture",
     "apiVersion": "1.0",
-    "specHash": "sha256:9167e56e67397984530288ef57e1cfbf2a0cc162c52bce8e385ded3435bdcb1c"
+    "specHash": "sha256:ae345f415082028afcea0f0fc16a6ce38470513d783d42893cd99ff4ac40ad52"
   },
   "servers": [
     {
@@ -207,6 +207,20 @@
       "name": "ContactsProviderConfiguration",
       "source": "#/components/schemas/configuration-2",
       "kind": "object"
+    },
+    {
+      "name": "ContactsProviderConfiguration2",
+      "source": "capability:contacts-provider@1.0/configuration",
+      "kind": "object",
+      "fields": [
+        {
+          "name": "addressBook",
+          "type": {
+            "kind": "primitive",
+            "primitive": "string"
+          }
+        }
+      ]
     },
     {
       "name": "Credential",
@@ -1231,6 +1245,30 @@
       "configuration": {
         "kind": "ref",
         "ref": "AirQualitySensorConfiguration"
+      }
+    },
+    {
+      "name": "calendar-provider",
+      "version": "1.0",
+      "namespace": "port1/systems/zero/capability-interfaces/calendar-provider",
+      "description": "Configuration matches the OpenAPI component, which is reused.",
+      "messages": [],
+      "attributes": [],
+      "configuration": {
+        "kind": "ref",
+        "ref": "CalendarProviderConfiguration"
+      }
+    },
+    {
+      "name": "contacts-provider",
+      "version": "1.0",
+      "namespace": "port1/systems/zero/capability-interfaces/contacts-provider",
+      "description": "Configuration differs from the OpenAPI component: built from here, with a warning.",
+      "messages": [],
+      "attributes": [],
+      "configuration": {
+        "kind": "ref",
+        "ref": "ContactsProviderConfiguration2"
       }
     },
     {

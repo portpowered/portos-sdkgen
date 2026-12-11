@@ -1,6 +1,32 @@
 {
   "interfaces": [
     {
+      "name": "calendar-provider",
+      "namespace": "port1/systems/zero/capability-interfaces/calendar-provider",
+      "version": "1.0",
+      "description": "Configuration matches the OpenAPI component, which is reused.",
+      "messages": [],
+      "attributes": [],
+      "configuration": {
+        "title": "CalendarProviderCapabilityInterfaceConfiguration",
+        "type": "object",
+        "properties": { "calendarId": { "type": "string", "description": "Docs differ; structure does not." } }
+      }
+    },
+    {
+      "name": "contacts-provider",
+      "namespace": "port1/systems/zero/capability-interfaces/contacts-provider",
+      "version": "1.0",
+      "description": "Configuration differs from the OpenAPI component: built from here, with a warning.",
+      "messages": [],
+      "attributes": [],
+      "configuration": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": { "addressBook": { "type": "string" } }
+      }
+    },
+    {
       "name": "power",
       "namespace": "port1/systems/zero/capability-interfaces/power",
       "version": "1.0",

@@ -5,6 +5,7 @@ import (
 	"flag"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/portpowered/portos-sdkgen/ir"
@@ -14,13 +15,18 @@ var update = flag.Bool("update", false, "rewrite testdata/fixture/portos.ir.gold
 
 const fixtureDir = "../../testdata/fixture"
 
+// fixtureWarnings holds the warnings of the last buildFixture call.
+var fixtureWarnings []string
+
 func buildFixture(t *testing.T) (*ir.Document, []byte) {
 	t.Helper()
+	fixtureWarnings = nil
 	doc, err := Build(Input{
 		OpenAPIPath:      filepath.Join(fixtureDir, "openapi.json"),
 		CapabilitiesPath: filepath.Join(fixtureDir, "capabilities.json"),
 		ContractPackage:  "@portpowered/reference-data",
 		ContractVersion:  "0.0.0-fixture",
+		Warn:             func(m string) { fixtureWarnings = append(fixtureWarnings, m) },
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -197,10 +203,26 @@ func TestFixtureRules(t *testing.T) {
 		}
 	}
 	// Capabilities.
-	if len(doc.Capabilities) != 2 || doc.Capabilities[0].Name != "air-quality-sensor" {
+	if len(doc.Capabilities) != 4 || doc.Capabilities[0].Name != "air-quality-sensor" || doc.Capabilities[3].Name != "power" {
 		t.Fatalf("capabilities not sorted: %+v", doc.Capabilities)
 	}
-	aq, power := doc.Capabilities[0], doc.Capabilities[1]
+	aq, cal, contacts, power := doc.Capabilities[0], doc.Capabilities[1], doc.Capabilities[2], doc.Capabilities[3]
+	// Configuration reuse: the matching OpenAPI component is used and no duplicate is built;
+	// a mismatching one is reported and the type is built from capabilities.json.
+	if cal.Configuration == nil || cal.Configuration.Ref != "CalendarProviderConfiguration" {
+		t.Errorf("calendar-provider configuration = %+v", cal.Configuration)
+	}
+	for _, ty := range doc.Types {
+		if ty.Source == "capability:calendar-provider@1.0/configuration" {
+			t.Errorf("duplicate configuration type %s built from capabilities.json", ty.Name)
+		}
+	}
+	if c := types[contacts.Configuration.Ref]; c == nil || c.Source != "capability:contacts-provider@1.0/configuration" || c.Name == "ContactsProviderConfiguration" {
+		t.Errorf("contacts-provider configuration should be built from capabilities.json: %+v", c)
+	}
+	if len(fixtureWarnings) != 1 || !strings.Contains(fixtureWarnings[0], "contacts-provider@1.0 configuration") {
+		t.Errorf("warnings = %q, want one for contacts-provider", fixtureWarnings)
+	}
 	if aq.Configuration == nil || aq.Configuration.Ref != "AirQualitySensorConfiguration" {
 		t.Errorf("air-quality-sensor configuration = %+v", aq.Configuration)
 	}

@@ -80,7 +80,12 @@ The package comment of [`ir/ir.go`](ir/ir.go) is the contract emitters rely on. 
   | request body / first 2xx response / other response | `<OperationId>Request` / `<OperationId>Response` / `<OperationId><Status>Response` |
   | operation parameter / component parameter | `<OperationId><Param>` / `<ComponentName>` |
   | capability message payload | the OpenAPI component with the same `x-namespace`, `x-name`, `x-version` (e.g. `PowerInterfaceTurnOnMessage`), else `<Interface><Message>Message` |
-  | capability attribute / configuration | `<Interface><Attribute>Attribute` / `<Interface>Configuration` |
+  | capability attribute | `<Interface><Attribute>Attribute` |
+  | capability configuration | the OpenAPI component with the same `x-namespace`, `x-version` and `x-type: configuration` (e.g. `CameraInterfaceConfiguration`), else `<Interface>Configuration` |
+
+  A message payload or configuration reuses its OpenAPI component only when the structures match (refs inlined,
+  docs, `x-*` and discriminator mapping targets ignored, `required` order ignored). On a mismatch `ir` prints a
+  warning to stderr and builds the type from capabilities.json, so nothing is silently picked.
 
   Component names are reserved first; a later collision gets the smallest numeric suffix (none occur in 0.5.27).
 - **Operations.** `group` is the lowerCamel first tag; `auth` is `none` when any security requirement is empty

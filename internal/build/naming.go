@@ -32,7 +32,13 @@ import (
 //	                                       x-namespace/x-name/x-version (x-type message), else
 //	                                       Pascal(interface) + Pascal(message) + "Message"
 //	capability attribute                -> Pascal(interface) + Pascal(attribute) + "Attribute"
-//	capability configuration            -> Pascal(interface) + "Configuration"
+//	capability configuration            -> the OpenAPI component that carries the same
+//	                                       x-namespace/x-version (x-type configuration), else
+//	                                       Pascal(interface) + "Configuration"
+//
+// A component is reused for a payload or configuration only when its structure matches the
+// capabilities.json schema (caps.go structureOf); otherwise the build warns and builds the
+// type from capabilities.json.
 //
 // Component names are reserved first. When a derived name is already taken by another
 // location, the builder appends the smallest integer suffix (2, 3, ...) that makes it unique;

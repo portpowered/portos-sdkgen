@@ -45,7 +45,10 @@ func usage() {
 
 func runIR(args []string) error {
 	fs := flag.NewFlagSet("ir", flag.ExitOnError)
-	in := build.Input{ContractPackage: "@portpowered/reference-data"}
+	in := build.Input{
+		ContractPackage: "@portpowered/reference-data",
+		Warn:            func(msg string) { fmt.Fprintln(os.Stderr, "warning:", msg) },
+	}
 	fs.StringVar(&in.OpenAPIPath, "openapi", "", "path to openapi.json")
 	fs.StringVar(&in.CapabilitiesPath, "capabilities", "", "path to capabilities.json")
 	fs.StringVar(&in.ContractVersion, "contract-version", "", "reference-data version")
