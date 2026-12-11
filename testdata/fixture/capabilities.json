@@ -1,0 +1,85 @@
+{
+  "interfaces": [
+    {
+      "name": "power",
+      "namespace": "port1/systems/zero/capability-interfaces/power",
+      "version": "1.0",
+      "description": "Power turns a device on or off.",
+      "messages": [
+        {
+          "name": "turn-on",
+          "description": null,
+          "directionality": "in",
+          "schema": { "type": "object", "additionalProperties": false }
+        },
+        {
+          "name": "turn-off",
+          "description": null,
+          "directionality": "in",
+          "schema": { "type": "object", "additionalProperties": false }
+        },
+        {
+          "name": "power-changed",
+          "description": "Emitted when the power state changes.",
+          "directionality": "out",
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": { "state": { "type": "string", "enum": ["ON", "OFF"] } }
+          }
+        }
+      ],
+      "attributes": [
+        {
+          "name": "power",
+          "description": null,
+          "schema": {
+            "type": "object",
+            "required": ["value"],
+            "additionalProperties": false,
+            "properties": { "value": { "type": "string", "description": "The power state", "enum": ["ON", "OFF"] } }
+          }
+        }
+      ],
+      "configuration": null
+    },
+    {
+      "name": "air-quality-sensor",
+      "namespace": "port1/systems/zero/capability-interfaces/air-quality-sensor",
+      "version": "1.0",
+      "description": null,
+      "messages": [],
+      "attributes": [
+        {
+          "name": "air-quality-index",
+          "description": "Index and its range.",
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "value": { "type": "number" },
+              "range": {
+                "type": "object",
+                "title": "MeasurementRange",
+                "properties": { "min": { "type": "number" }, "max": { "type": "number" } }
+              },
+              "previousRange": { "description": "Same shape as range.", "allOf": [{ "$ref": "#/properties/range" }] },
+              "shape": {
+                "oneOf": [
+                  { "type": "object", "title": "SpatialPoint", "properties": { "type": { "type": "string", "enum": ["Point"] } } },
+                  { "type": "object", "title": "SpatialLine", "properties": { "type": { "type": "string", "enum": ["Line"] } } }
+                ],
+                "discriminator": { "propertyName": "type", "mapping": { "Point": "SpatialPoint.yaml", "Line": "SpatialLine.yaml" } }
+              }
+            }
+          }
+        }
+      ],
+      "configuration": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": { "units": { "type": "string", "enum": ["AQI", "PPM"] } }
+      }
+    }
+  ]
+}

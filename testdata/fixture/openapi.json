@@ -1,0 +1,275 @@
+{
+  "openapi": "3.0.2",
+  "info": { "title": "Fixture API", "version": "1.0" },
+  "servers": [{ "url": "https://api.example.test", "description": "Fixture server" }],
+  "security": [{ "oauth2": [] }, { "bearerAuth": [] }],
+  "tags": [{ "name": "Endpoints" }, { "name": "OAuth flows" }, { "name": "Webhooks" }, { "name": "Messages" }],
+  "paths": {
+    "/endpoints": {
+      "get": {
+        "operationId": "enumerateEndpoints",
+        "tags": ["Endpoints"],
+        "summary": "List endpoints",
+        "security": [{ "oauth2": ["endpoint:read"] }, { "bearerAuth": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/NextTokenQuery" },
+          { "$ref": "#/components/parameters/MaxResultsQuery" },
+          { "name": "sort", "in": "query", "schema": { "type": "string", "enum": ["NAME", "CREATED"] } },
+          { "name": "expand", "in": "query", "schema": { "type": "array", "items": { "type": "string" } } }
+        ],
+        "responses": {
+          "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/EndpointQueryResponse" } } } },
+          "4XX": { "description": "Error", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+        }
+      },
+      "post": {
+        "operationId": "upsertEndpoint",
+        "tags": ["Endpoints"],
+        "security": [{ "oauth2": ["endpoint:write"] }, { "bearerAuth": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/IdempotencyKey" }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "color": { "type": "string", "enum": ["RED", "GREEN"] }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Created", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Endpoint" } } } },
+          "default": { "description": "Error", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/{namespace}/endpoints/{endpointId}": {
+      "delete": {
+        "operationId": "deleteEndpoint",
+        "tags": ["Endpoints"],
+        "parameters": [
+          { "name": "namespace", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "endpointId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "204": { "description": "Deleted" } }
+      }
+    },
+    "/tokens": {
+      "get": {
+        "operationId": "enumerateTokens",
+        "tags": ["Endpoints"],
+        "parameters": [{ "$ref": "#/components/parameters/NextTokenQuery" }],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "nextToken": { "type": "string" },
+                    "tokens": { "type": "array", "items": { "type": "string" } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/token": {
+      "post": {
+        "operationId": "generateToken",
+        "tags": ["OAuth flows"],
+        "security": [],
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": { "type": "object", "properties": { "grant_type": { "type": "string" } } }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    { "$ref": "#/components/schemas/TokenBase" },
+                    { "type": "object", "required": ["expires_in"], "properties": { "expires_in": { "type": "integer", "format": "int32" } } }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oauth/authorize": {
+      "get": {
+        "operationId": "beginOAuthAuthorization",
+        "tags": ["OAuth flows"],
+        "security": [],
+        "responses": { "302": { "description": "Redirect" } }
+      }
+    },
+    "/webhooks/thing": {
+      "post": {
+        "operationId": "handleThingWebhook",
+        "tags": ["Webhooks"],
+        "requestBody": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WebhookOnly" } } } },
+        "responses": { "200": { "description": "OK" } }
+      }
+    },
+    "/messages": {
+      "post": {
+        "operationId": "sendMessage",
+        "tags": ["Messages"],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CapabilityRequestMessage" } } }
+        },
+        "responses": { "200": { "description": "OK", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Plugin" } } } } }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": { "type": "http", "scheme": "bearer" },
+      "oauth2": {
+        "type": "oauth2",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://auth.example.test/oauth/authorize",
+            "tokenUrl": "https://auth.example.test/auth/token",
+            "scopes": { "endpoint:read": "Read endpoints.", "endpoint:write": "Write endpoints." }
+          }
+        }
+      }
+    },
+    "parameters": {
+      "NextTokenQuery": { "name": "nextToken", "in": "query", "schema": { "type": "string" } },
+      "MaxResultsQuery": { "name": "maxResults", "in": "query", "schema": { "type": "integer" } },
+      "IdempotencyKey": { "name": "Idempotency-Key", "in": "header", "required": true, "schema": { "type": "string" } }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": ["family", "code", "message"],
+        "properties": {
+          "family": { "$ref": "#/components/schemas/ErrorFamily" },
+          "code": { "$ref": "#/components/schemas/ErrorCode" },
+          "message": { "type": "string" }
+        }
+      },
+      "ErrorCode": { "type": "string", "enum": ["BAD_REQUEST", "NOT_FOUND"] },
+      "ErrorFamily": { "type": "string", "enum": ["REQUEST_INVALID", "ENDPOINT_NOT_FOUND"] },
+      "PaginationContext": { "type": "object", "properties": { "nextToken": { "type": "string" }, "maxResults": { "type": "integer" } } },
+      "EndpointsList": { "type": "array", "items": { "$ref": "#/components/schemas/Endpoint" } },
+      "EndpointQueryResponse": {
+        "type": "object",
+        "properties": {
+          "results": { "$ref": "#/components/schemas/EndpointsList" },
+          "errors": { "type": "array", "items": { "$ref": "#/components/schemas/Error" } },
+          "paginationContext": { "$ref": "#/components/schemas/PaginationContext" }
+        }
+      },
+      "Named": {
+        "type": "object",
+        "required": ["id"],
+        "properties": { "id": { "type": "string" }, "name": { "type": "string" } }
+      },
+      "Endpoint": {
+        "description": "An endpoint.",
+        "allOf": [
+          { "$ref": "#/components/schemas/Named" },
+          {
+            "type": "object",
+            "required": ["state"],
+            "properties": {
+              "state": { "type": "string", "description": "Power state.", "enum": ["ON", "OFF"] },
+              "lastSeenAt": { "type": "string", "format": "date-time", "nullable": true },
+              "context": { "description": "The endpoint context.", "allOf": [{ "$ref": "#/components/schemas/Named" }] },
+              "labels": { "type": "object", "additionalProperties": { "type": "string" } },
+              "settings": {
+                "type": "object",
+                "properties": { "mode": { "type": "string", "enum": ["AUTO", "MANUAL"], "default": "AUTO" } }
+              }
+            }
+          }
+        ]
+      },
+      "TokenBase": {
+        "type": "object",
+        "required": ["access_token"],
+        "properties": { "access_token": { "type": "string", "writeOnly": true } }
+      },
+      "WebhookOnly": { "type": "object", "properties": { "payload": { "type": "string" } } },
+      "WebsocketPlugin": {
+        "type": "object",
+        "required": ["type"],
+        "properties": { "type": { "type": "string", "enum": ["WEBSOCKET"] }, "url": { "type": "string", "format": "uri" } }
+      },
+      "HttpPlugin": {
+        "type": "object",
+        "required": ["type"],
+        "properties": { "type": { "type": "string", "enum": ["HTTP"] }, "baseUrl": { "type": "string" } }
+      },
+      "Plugin": {
+        "oneOf": [{ "$ref": "#/components/schemas/WebsocketPlugin" }, { "$ref": "#/components/schemas/HttpPlugin" }],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": { "WEBSOCKET": "#/components/schemas/WebsocketPlugin", "HTTP": "#/components/schemas/HttpPlugin" }
+        }
+      },
+      "Credential": {
+        "oneOf": [
+          { "type": "object", "properties": { "kind": { "type": "string", "enum": ["PIN"] }, "pin": { "type": "string" } } },
+          { "type": "object", "properties": { "kind": { "type": "string", "enum": ["PASSWORD"] }, "password": { "type": "string" } } }
+        ],
+        "discriminator": { "propertyName": "kind" }
+      },
+      "MessageHeader": {
+        "type": "object",
+        "required": ["namespace", "name", "version"],
+        "properties": { "namespace": { "type": "string" }, "name": { "type": "string" }, "version": { "type": "string" } }
+      },
+      "PowerInterfaceTurnOnMessage": {
+        "x-namespace": "port1/systems/zero/capability-interfaces/power",
+        "x-name": "turn-on",
+        "x-version": "1.0",
+        "x-type": "message",
+        "x-directionality": "in",
+        "type": "object",
+        "additionalProperties": false
+      },
+      "PowerInterfaceTurnOnMessageEnvelope": {
+        "type": "object",
+        "required": ["header", "body"],
+        "properties": {
+          "header": {
+            "type": "object",
+            "x-go-type": "MessageHeader",
+            "properties": {
+              "namespace": { "type": "string", "enum": ["port1/systems/zero/capability-interfaces/power"] },
+              "name": { "type": "string", "enum": ["turn-on"] },
+              "version": { "type": "string", "enum": ["1.0"] }
+            }
+          },
+          "body": { "$ref": "#/components/schemas/PowerInterfaceTurnOnMessage" }
+        }
+      },
+      "CapabilityRequestMessage": {
+        "x-go-type": "Message",
+        "oneOf": [{ "$ref": "#/components/schemas/PowerInterfaceTurnOnMessageEnvelope" }]
+      },
+      "portosIdentifier": { "type": "string", "description": "A Port OS identifier." }
+    }
+  }
+}
