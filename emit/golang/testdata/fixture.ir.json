@@ -1,0 +1,182 @@
+{
+  "irVersion": 1,
+  "contract": {
+    "package": "@portpowered/reference-data",
+    "version": "0.0.1-fixture",
+    "apiVersion": "1.0",
+    "specHash": "sha256:fixture"
+  },
+  "servers": [{"url": "https://api.example.test"}],
+  "auth": {
+    "authorizationUrl": "https://auth.example.test/oauth/authorize",
+    "tokenUrl": "https://auth.example.test/auth/token",
+    "scopes": {"endpoint:read": "Read endpoints.", "message:send": "Send messages."}
+  },
+  "types": [
+    {"name": "AttributeState", "source": "#/components/schemas/AttributeState", "kind": "object", "fields": [
+      {"name": "namespace", "type": {"kind": "primitive", "primitive": "string"}, "required": true},
+      {"name": "name", "type": {"kind": "primitive", "primitive": "string"}, "required": true},
+      {"name": "value", "type": {"kind": "map", "values": {"kind": "primitive", "primitive": "any"}}}
+    ]},
+    {"name": "BrightnessSetMessage", "source": "capability:brightness@1.0/messages/set-brightness", "kind": "object", "fields": [
+      {"name": "level", "type": {"kind": "primitive", "primitive": "integer", "format": "int32"}, "required": true}
+    ]},
+    {"name": "Color", "source": "#/components/schemas/Color", "kind": "enum", "enumBase": "string", "values": [
+      {"value": "RED", "description": "Red."}, {"value": "dark-blue"}, {"value": "", "deprecated": true}, {"value": "XML_FEED"}
+    ]},
+    {"name": "CreateMessageRequest", "source": "#/components/schemas/CreateMessageRequest", "kind": "object", "fields": [
+      {"name": "target", "type": {"kind": "ref", "ref": "CreateMessageTarget"}, "required": true},
+      {"name": "message", "type": {"kind": "ref", "ref": "Message"}, "required": true}
+    ]},
+    {"name": "CreateMessageResponse", "source": "#/components/schemas/CreateMessageResponse", "kind": "object", "fields": [
+      {"name": "messageId", "type": {"kind": "primitive", "primitive": "string"}, "required": true}
+    ]},
+    {"name": "CreateMessageTarget", "source": "#/components/schemas/CreateMessageTarget", "kind": "object", "fields": [
+      {"name": "type", "type": {"kind": "primitive", "primitive": "string"}, "required": true},
+      {"name": "id", "type": {"kind": "primitive", "primitive": "string"}, "required": true}
+    ]},
+    {"name": "Endpoint", "source": "#/components/schemas/Endpoint", "kind": "object", "description": "A device or service.", "fields": [
+      {"name": "id", "type": {"kind": "primitive", "primitive": "string"}, "required": true, "readOnly": true},
+      {"name": "name", "type": {"kind": "ref", "ref": "TypeValue"}, "required": true},
+      {"name": "ownerId", "type": {"kind": "primitive", "primitive": "string"}},
+      {"name": "color", "type": {"kind": "ref", "ref": "Color"}},
+      {"name": "auth-token", "type": {"kind": "primitive", "primitive": "string"}, "deprecated": true, "description": "Old token."},
+      {"name": "expiresAt", "type": {"kind": "primitive", "primitive": "string", "format": "date-time"}, "nullable": true},
+      {"name": "parent", "type": {"kind": "ref", "ref": "Endpoint"}},
+      {"name": "tags", "type": {"kind": "array", "items": {"kind": "primitive", "primitive": "string"}}},
+      {"name": "level", "type": {"kind": "primitive", "primitive": "integer"}, "required": true, "nullable": true},
+      {"name": "shape", "type": {"kind": "ref", "ref": "Shape"}},
+      {"name": "attributes", "type": {"kind": "array", "items": {"kind": "ref", "ref": "AttributeState"}}}
+    ]},
+    {"name": "EndpointList", "source": "#/components/schemas/EndpointList", "kind": "alias", "target": {"kind": "array", "items": {"kind": "ref", "ref": "Endpoint"}}},
+    {"name": "EndpointPage", "source": "#/components/schemas/EndpointPage", "kind": "object", "fields": [
+      {"name": "results", "type": {"kind": "ref", "ref": "EndpointList"}, "required": true},
+      {"name": "paginationContext", "type": {"kind": "ref", "ref": "PaginationContext"}}
+    ]},
+    {"name": "EndpointQueryRequest", "source": "#/components/schemas/EndpointQueryRequest", "kind": "object", "fields": [
+      {"name": "query", "type": {"kind": "ref", "ref": "Query"}, "required": true},
+      {"name": "paginationContext", "type": {"kind": "ref", "ref": "PaginationContext"}}
+    ]},
+    {"name": "Error", "source": "#/components/schemas/Error", "kind": "object", "fields": [
+      {"name": "code", "type": {"kind": "primitive", "primitive": "string"}, "required": true},
+      {"name": "family", "type": {"kind": "primitive", "primitive": "string"}, "required": true},
+      {"name": "message", "type": {"kind": "primitive", "primitive": "string"}, "required": true}
+    ]},
+    {"name": "Labels", "source": "#/components/schemas/Labels", "kind": "object", "description": "Labels with extra keys.", "fields": [
+      {"name": "primary", "type": {"kind": "primitive", "primitive": "string"}}
+    ], "additionalProperties": {"kind": "primitive", "primitive": "string"}},
+    {"name": "Level", "source": "#/components/schemas/Level", "kind": "enum", "enumBase": "integer", "values": [{"value": 1}, {"value": 2}, {"value": -1}]},
+    {"name": "Message", "source": "#/components/schemas/Message", "kind": "union", "description": "Any capability message.", "variants": [
+      {"kind": "ref", "ref": "PowerTurnOffEnvelope"}, {"kind": "ref", "ref": "BrightnessSetMessage"}
+    ]},
+    {"name": "PaginationContext", "source": "#/components/schemas/PaginationContext", "kind": "object", "fields": [
+      {"name": "maxResults", "type": {"kind": "primitive", "primitive": "integer"}},
+      {"name": "nextToken", "type": {"kind": "primitive", "primitive": "string"}}
+    ]},
+    {"name": "PowerState", "source": "capability:power@1.0/attributes/power-state", "kind": "object", "fields": [
+      {"name": "value", "type": {"kind": "ref", "ref": "PowerStateValue"}, "required": true}
+    ]},
+    {"name": "PowerStateValue", "source": "capability:power@1.0/attributes/power-state/value", "kind": "enum", "enumBase": "string", "values": [{"value": "ON"}, {"value": "OFF"}]},
+    {"name": "PowerTurnOffEnvelope", "source": "#/components/schemas/PowerTurnOffEnvelope", "kind": "object", "fields": [
+      {"name": "header", "type": {"kind": "map", "values": {"kind": "primitive", "primitive": "string"}}, "required": true},
+      {"name": "body", "type": {"kind": "ref", "ref": "PowerTurnOffMessage"}, "required": true}
+    ]},
+    {"name": "PowerTurnOffMessage", "source": "capability:power@1.0/messages/turn-off", "kind": "object"},
+    {"name": "Query", "source": "#/components/schemas/Query", "kind": "object", "fields": [
+      {"name": "match", "type": {"kind": "ref", "ref": "QueryMatch"}},
+      {"name": "and", "type": {"kind": "array", "items": {"kind": "ref", "ref": "Query"}}},
+      {"name": "not", "type": {"kind": "ref", "ref": "Query"}}
+    ]},
+    {"name": "QueryMatch", "source": "#/components/schemas/QueryMatch", "kind": "object", "fields": [
+      {"name": "key", "type": {"kind": "primitive", "primitive": "string"}, "required": true},
+      {"name": "value", "type": {"kind": "primitive", "primitive": "string"}, "required": true}
+    ]},
+    {"name": "Ring", "source": "#/components/schemas/Ring", "kind": "object", "fields": [
+      {"name": "next", "type": {"kind": "ref", "ref": "RingLink"}, "required": true}
+    ]},
+    {"name": "RingLink", "source": "#/components/schemas/RingLink", "kind": "object", "fields": [
+      {"name": "ring", "type": {"kind": "ref", "ref": "Ring"}, "required": true}
+    ]},
+    {"name": "Shape", "source": "#/components/schemas/Shape", "kind": "union", "discriminator": {"property": "kind", "mapping": {"circle": "ShapeCircle", "square": "ShapeSquare"}}, "variants": [
+      {"kind": "ref", "ref": "ShapeCircle"}, {"kind": "ref", "ref": "ShapeSquare"}
+    ]},
+    {"name": "ShapeCircle", "source": "#/components/schemas/ShapeCircle", "kind": "object", "fields": [
+      {"name": "kind", "type": {"kind": "primitive", "primitive": "string"}, "required": true},
+      {"name": "radius", "type": {"kind": "primitive", "primitive": "number"}, "required": true}
+    ]},
+    {"name": "ShapeSquare", "source": "#/components/schemas/ShapeSquare", "kind": "object", "fields": [
+      {"name": "kind", "type": {"kind": "primitive", "primitive": "string"}, "required": true},
+      {"name": "side", "type": {"kind": "primitive", "primitive": "number"}, "required": true}
+    ]},
+    {"name": "StringOrNumber", "source": "#/components/schemas/StringOrNumber", "kind": "union", "variants": [
+      {"kind": "primitive", "primitive": "string"}, {"kind": "primitive", "primitive": "number"}, {"kind": "array", "items": {"kind": "primitive", "primitive": "string"}}
+    ]},
+    {"name": "TypeValue", "source": "#/components/schemas/TypeValue", "kind": "object", "fields": [
+      {"name": "type", "type": {"kind": "primitive", "primitive": "string"}, "required": true},
+      {"name": "value", "type": {"kind": "primitive", "primitive": "string"}, "required": true}
+    ]}
+  ],
+  "operations": [
+    {"operationId": "endpointQuery", "group": "endpoints", "tag": "Endpoints", "httpMethod": "POST", "path": "/endpoint-query",
+      "requestBody": {"contentType": "application/json", "type": {"kind": "ref", "ref": "EndpointQueryRequest"}, "required": true},
+      "responses": [{"status": "200", "contentType": "application/json", "type": {"kind": "ref", "ref": "EndpointPage"}}],
+      "success": {"kind": "ref", "ref": "EndpointPage"}, "auth": "bearer", "scopes": ["endpoint:read"],
+      "pagination": {"requestParam": "paginationContext.nextToken", "responseField": "paginationContext.nextToken", "itemsField": "results"},
+      "idempotent": false},
+    {"operationId": "enumerateEndpoints", "group": "endpoints", "tag": "Endpoints", "httpMethod": "GET", "path": "/endpoints",
+      "summary": "List endpoints.",
+      "queryParams": [
+        {"name": "id", "type": {"kind": "primitive", "primitive": "string"}},
+        {"name": "color", "type": {"kind": "ref", "ref": "Color"}},
+        {"name": "expand", "type": {"kind": "array", "items": {"kind": "primitive", "primitive": "string"}}, "explode": true},
+        {"name": "maxResults", "type": {"kind": "primitive", "primitive": "integer"}},
+        {"name": "nextToken", "type": {"kind": "primitive", "primitive": "string"}}
+      ],
+      "responses": [{"status": "200", "contentType": "application/json", "type": {"kind": "ref", "ref": "EndpointPage"}}, {"status": "4XX", "contentType": "application/json", "type": {"kind": "ref", "ref": "Error"}}],
+      "success": {"kind": "ref", "ref": "EndpointPage"}, "auth": "bearer", "scopes": ["endpoint:read"],
+      "pagination": {"requestParam": "nextToken", "responseField": "nextToken", "responseContainer": "paginationContext", "itemsField": "results", "pageSizeParam": "maxResults"},
+      "idempotent": true},
+    {"operationId": "upsertEndpoint", "group": "endpoints", "tag": "Endpoints", "httpMethod": "POST", "path": "/endpoints",
+      "headerParams": [{"name": "Idempotency-Key", "type": {"kind": "primitive", "primitive": "string"}}],
+      "requestBody": {"contentType": "application/json", "type": {"kind": "ref", "ref": "Endpoint"}, "required": true},
+      "responses": [{"status": "200", "contentType": "application/json", "type": {"kind": "ref", "ref": "Endpoint"}}],
+      "success": {"kind": "ref", "ref": "Endpoint"}, "auth": "bearer", "idempotent": true, "deprecated": true},
+    {"operationId": "ping", "group": "infrastructure", "tag": "Infrastructure", "httpMethod": "GET", "path": "/ping",
+      "responses": [{"status": "200"}], "auth": "none", "idempotent": true},
+    {"operationId": "sendMessage", "group": "messages", "tag": "Messages", "httpMethod": "POST", "path": "/messages",
+      "requestBody": {"contentType": "application/json", "type": {"kind": "ref", "ref": "CreateMessageRequest"}, "required": true},
+      "responses": [{"status": "200", "contentType": "application/json", "type": {"kind": "ref", "ref": "CreateMessageResponse"}}],
+      "success": {"kind": "ref", "ref": "CreateMessageResponse"}, "auth": "bearer", "scopes": ["message:send"], "idempotent": false},
+    {"operationId": "deleteSubscription", "group": "subscriptions", "tag": "Subscriptions", "httpMethod": "DELETE",
+      "path": "/{namespace}/{principalType}/{principalId}/subscriptions/{subscriptionId}",
+      "pathParams": [
+        {"name": "namespace", "type": {"kind": "primitive", "primitive": "string"}, "required": true},
+        {"name": "principalType", "type": {"kind": "primitive", "primitive": "string"}, "required": true},
+        {"name": "principalId", "type": {"kind": "primitive", "primitive": "string"}, "required": true},
+        {"name": "subscriptionId", "type": {"kind": "primitive", "primitive": "string"}, "required": true}
+      ],
+      "responses": [{"status": "204"}], "auth": "bearer", "idempotent": true},
+    {"operationId": "enumerateSubscriptionLabels", "group": "subscriptions", "tag": "Subscriptions", "httpMethod": "GET", "path": "/subscription-labels",
+      "responses": [{"status": "200", "contentType": "application/json", "type": {"kind": "array", "items": {"kind": "ref", "ref": "Labels"}}}],
+      "success": {"kind": "array", "items": {"kind": "ref", "ref": "Labels"}}, "auth": "bearer", "idempotent": true},
+    {"operationId": "generateToken", "group": "tokens", "tag": "Tokens", "httpMethod": "POST", "path": "/auth/token",
+      "requestBody": {"contentType": "application/x-www-form-urlencoded", "type": {"kind": "ref", "ref": "TypeValue"}, "required": true},
+      "responses": [{"status": "200", "contentType": "application/json", "type": {"kind": "ref", "ref": "TypeValue"}}],
+      "success": {"kind": "ref", "ref": "TypeValue"}, "auth": "none", "idempotent": false}
+  ],
+  "capabilities": [
+    {"name": "brightness", "version": "1.0", "namespace": "port1/systems/zero/capability-interfaces/brightness", "description": "Brightness of a light.",
+      "messages": [{"name": "set-brightness", "direction": "in", "payload": {"kind": "ref", "ref": "BrightnessSetMessage"}}],
+      "attributes": [{"name": "brightness", "type": {"kind": "primitive", "primitive": "integer"}}]},
+    {"name": "power", "version": "1.0", "namespace": "port1/systems/zero/capability-interfaces/power",
+      "messages": [
+        {"name": "turn-off", "direction": "in", "payload": {"kind": "ref", "ref": "PowerTurnOffMessage"}, "description": "Turns the endpoint off."},
+        {"name": "turn-on", "direction": "both", "payload": {"kind": "ref", "ref": "PowerTurnOffEnvelope"}, "description": "Envelope-shaped payload: the builder takes its body."},
+        {"name": "power-changed", "direction": "out", "payload": {"kind": "ref", "ref": "PowerState"}}
+      ],
+      "attributes": [{"name": "power-state", "type": {"kind": "ref", "ref": "PowerState"}}],
+      "configuration": {"kind": "ref", "ref": "Labels"}}
+  ],
+  "errorCodes": [{"value": "NOT_FOUND"}, {"value": "BAD_REQUEST"}],
+  "errorFamilies": [{"value": "NOT_FOUND"}]
+}
