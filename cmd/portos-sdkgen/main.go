@@ -1,7 +1,7 @@
 // Command portos-sdkgen builds the Port OS SDK IR and emits SDK code from it.
 //
 //	portos-sdkgen ir   --openapi openapi.json --capabilities capabilities.json --contract-version 0.5.27 --out portos.ir.json
-//	portos-sdkgen emit --lang go|ts|python|rust|swift --ir portos.ir.json --out <sdk>/generated
+//	portos-sdkgen emit --lang go|ts|python|rust|swift|kotlin --ir portos.ir.json --out <sdk>/generated
 //	portos-sdkgen diff --old old.ir.json --new new.ir.json   (prints "breaking", "feature" or "none" and the changes)
 //	portos-sdkgen contract --version 0.5.28|next [--out portos.ir.json]   (downloads a reference-data release from npm)
 //	portos-sdkgen generate --config contract.json --lang go --out generated   (emits from the release contract.json names)
@@ -98,7 +98,7 @@ func readIR(path string) (*ir.Document, error) {
 
 func runEmit(args []string) error {
 	fs := flag.NewFlagSet("emit", flag.ExitOnError)
-	lang := fs.String("lang", "", "go|ts|python|rust|swift")
+	lang := fs.String("lang", "", "go|ts|python|rust|swift|kotlin")
 	irPath := fs.String("ir", "portos.ir.json", "IR file")
 	var opts emit.Options
 	fs.StringVar(&opts.OutDir, "out", "generated", "output directory (owned by the emitter)")

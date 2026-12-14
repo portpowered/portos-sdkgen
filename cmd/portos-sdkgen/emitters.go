@@ -5,6 +5,7 @@ package main
 import (
 	"github.com/portpowered/portos-sdkgen/emit"
 	"github.com/portpowered/portos-sdkgen/emit/golang"
+	"github.com/portpowered/portos-sdkgen/emit/kotlin"
 	"github.com/portpowered/portos-sdkgen/emit/python"
 	"github.com/portpowered/portos-sdkgen/emit/rust"
 	"github.com/portpowered/portos-sdkgen/emit/swift"
@@ -18,4 +19,5 @@ var emitters = map[string]func(*ir.Document, emit.Options) error{
 	"python": python.Emit,
 	"rust":   rust.Emit,
 	"swift":  swift.Emit,
+	"kotlin": kotlin.Emit,
 }
