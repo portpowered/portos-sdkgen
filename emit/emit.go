@@ -1,5 +1,5 @@
 // Package emit holds the shared emitter contract. Each language lives in its own
-// sub-package (golang, typescript, python, rust) and exposes:
+// sub-package (golang, typescript, python, rust, swift, kotlin) and exposes:
 //
 //	func Emit(doc *ir.Document, opts emit.Options) error
 //
