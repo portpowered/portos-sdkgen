@@ -1,6 +1,6 @@
 # portos-sdkgen
 
-`portos-sdkgen` generates the Port OS client SDKs (Go, TypeScript, Python, Rust) from the published contract,
+`portos-sdkgen` generates the Port OS client SDKs (Go, TypeScript, Python, Rust, Swift) from the published contract,
 `@portpowered/reference-data`. It works in two steps:
 
 1. **`ir`** reads the contract (`generated/openapi/openapi.json` and `generated/capabilities/capabilities.json`) and
@@ -21,7 +21,7 @@ go run ./cmd/portos-sdkgen ir \
   --out ../_contract/portos.ir.json
 
 # Emit one SDK's generated code (the emitter owns --out completely).
-go run ./cmd/portos-sdkgen emit --lang go|ts|python|rust --ir portos.ir.json --out <sdk repo>/generated
+go run ./cmd/portos-sdkgen emit --lang go|ts|python|rust|swift --ir portos.ir.json --out <sdk repo>/generated
 
 # Classify the change between two IR files.
 go run ./cmd/portos-sdkgen diff --old old.ir.json --new new.ir.json
