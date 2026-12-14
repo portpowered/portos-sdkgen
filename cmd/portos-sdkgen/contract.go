@@ -106,7 +106,7 @@ func runContract(args []string) error {
 func runGenerate(args []string) error {
 	fs := flag.NewFlagSet("generate", flag.ExitOnError)
 	config := fs.String("config", "contract.json", "the SDK's contract.json")
-	lang := fs.String("lang", "", "go|ts|python|rust")
+	lang := fs.String("lang", "", "go|ts|python|rust|swift")
 	var opts emit.Options
 	fs.StringVar(&opts.OutDir, "out", "generated", "output directory (owned by the emitter)")
 	fs.StringVar(&opts.PackageName, "package", "", "package name override")
@@ -141,7 +141,7 @@ func runUpdate(args []string) error {
 	fs := flag.NewFlagSet("update", flag.ExitOnError)
 	config := fs.String("config", "contract.json", "the SDK's contract.json")
 	tag := fs.String("tag", "next", "dist-tag (or version) to move to")
-	lang := fs.String("lang", "", "go|ts|python|rust")
+	lang := fs.String("lang", "", "go|ts|python|rust|swift")
 	var opts emit.Options
 	fs.StringVar(&opts.OutDir, "out", "generated", "output directory (owned by the emitter)")
 	fs.StringVar(&opts.PackageName, "package", "", "package name override")

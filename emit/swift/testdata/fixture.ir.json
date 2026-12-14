@@ -1,0 +1,1246 @@
+{
+  "irVersion": 1,
+  "contract": {
+    "package": "@portpowered/reference-data",
+    "version": "0.0.1-fixture",
+    "apiVersion": "1.0",
+    "specHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "servers": [
+    {
+      "url": "https://api.example.test",
+      "description": "Fixture API."
+    },
+    {
+      "url": "http://localhost"
+    }
+  ],
+  "auth": {
+    "authorizationUrl": "https://auth.example.test/oauth/authorize",
+    "tokenUrl": "https://auth.example.test/auth/token",
+    "scopes": {
+      "message:send": "Send messages.",
+      "endpoint:read": "Read endpoints."
+    }
+  },
+  "types": [
+    {
+      "name": "AttributeState",
+      "source": "#/components/schemas/AttributeState",
+      "kind": "object",
+      "fields": [
+        {
+          "name": "namespace",
+          "type": {
+            "kind": "primitive",
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "name",
+          "type": {
+            "kind": "primitive",
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "value",
+          "type": {
+            "kind": "map",
+            "values": {
+              "kind": "primitive",
+              "primitive": "any"
+            }
+          }
+        },
+        {
+          "name": "sampledAt",
+          "type": {
+            "kind": "ref",
+            "ref": "Timestamp"
+          },
+          "readOnly": true
+        }
+      ]
+    },
+    {
+      "name": "BrightnessSetBrightnessMessage",
+      "source": "capability:brightness@1.0/messages/set-brightness",
+      "kind": "object",
+      "fields": [
+        {
+          "name": "brightness",
+          "description": "Brightness percentage, 0-100.",
+          "type": {
+            "kind": "primitive",
+            "primitive": "integer"
+          },
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "CapabilityRequestMessage",
+      "source": "#/components/schemas/CapabilityRequestMessage",
+      "kind": "union",
+      "description": "Exactly one inbound capability message.",
+      "variants": [
+        {
+          "kind": "ref",
+          "ref": "PowerTurnOffEnvelope"
+        },
+        {
+          "kind": "ref",
+          "ref": "PowerTurnOnEnvelope"
+        }
+      ]
+    },
+    {
+      "name": "Cat",
+      "source": "#/components/schemas/Cat",
+      "kind": "object",
+      "fields": [
+        {
+          "name": "kind",
+          "type": {
+            "kind": "primitive",
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "lives",
+          "type": {
+            "kind": "primitive",
+            "primitive": "integer"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Configuration-2",
+      "kind": "object",
+      "description": "A type whose IR name is not an identifier.",
+      "fields": [
+        {
+          "name": "enabled",
+          "type": {
+            "kind": "primitive",
+            "primitive": "boolean"
+          }
+        }
+      ]
+    },
+    {
+      "name": "CreateMessageRequest",
+      "source": "#/components/schemas/CreateMessageRequest",
+      "kind": "object",
+      "fields": [
+        {
+          "name": "target",
+          "type": {
+            "kind": "ref",
+            "ref": "MessageTarget"
+          },
+          "required": true
+        },
+        {
+          "name": "message",
+          "type": {
+            "kind": "ref",
+            "ref": "CapabilityRequestMessage"
+          },
+          "required": true
+        },
+        {
+          "name": "responseType",
+          "description": "How to handle the request.",
+          "type": {
+            "kind": "ref",
+            "ref": "CreateMessageRequestResponseType"
+          },
+          "default": "FIRE_FORGET"
+        }
+      ]
+    },
+    {
+      "name": "CreateMessageRequestResponseType",
+      "source": "#/components/schemas/CreateMessageRequest/properties/responseType",
+      "kind": "enum",
+      "enumBase": "string",
+      "values": [
+        {
+          "value": "SYNC"
+        },
+        {
+          "value": "FIRE_FORGET"
+        },
+        {
+          "value": "AUTO"
+        }
+      ]
+    },
+    {
+      "name": "CreateMessageResponse",
+      "source": "#/components/schemas/CreateMessageResponse",
+      "kind": "object",
+      "fields": [
+        {
+          "name": "messageId",
+          "type": {
+            "kind": "primitive",
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "message",
+          "type": {
+            "kind": "primitive",
+            "primitive": "any"
+          }
+        }
+      ]
+    },
+    {
+      "name": "DeleteSimulatorRequest",
+      "source": "#/components/schemas/DeleteSimulatorRequest",
+      "kind": "object",
+      "fields": [
+        {
+          "name": "id",
+          "type": {
+            "kind": "primitive",
+            "primitive": "string"
+          },
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "Dog",
+      "source": "#/components/schemas/Dog",
+      "kind": "object",
+      "fields": [
+        {
+          "name": "kind",
+          "type": {
+            "kind": "primitive",
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "good",
+          "type": {
+            "kind": "primitive",
+            "primitive": "boolean"
+          },
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "Endpoint",
+      "source": "#/components/schemas/Endpoint",
+      "kind": "object",
+      "description": "A device or service. Never contains */ unescaped.",
+      "fields": [
+        {
+          "name": "id",
+          "type": {
+            "kind": "primitive",
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "name",
+          "type": {
+            "kind": "ref",
+            "ref": "TypeValue"
+          },
+          "required": true
+        },
+        {
+          "name": "type",
+          "type": {
+            "kind": "primitive",
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "attributes",
+          "type": {
+            "kind": "array",
+            "items": {
+              "kind": "ref",
+              "ref": "AttributeState"
+            }
+          }
+        },
+        {
+          "name": "auth-token",
+          "description": "Legacy token.",
+          "type": {
+            "kind": "primitive",
+            "primitive": "string"
+          },
+          "deprecated": true,
+          "writeOnly": true
+        },
+        {
+          "name": "nickname",
+          "type": {
+            "kind": "primitive",
+            "primitive": "string"
+          },
+          "nullable": true
+        },
+        {
+          "name": "labels",
+          "type": {
+            "kind": "map",
+            "values": {
+              "kind": "primitive",
+              "primitive": "string"
+            }
+          }
+        },
+        {
+          "name": "tags",
+          "type": {
+            "kind": "array",
+            "items": {
+              "kind": "primitive",
+              "primitive": "string",
+              "nullable": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "EndpointList",
+      "source": "#/components/schemas/EndpointList",
+      "kind": "alias",
+      "target": {
+        "kind": "array",
+        "items": {
+          "kind": "ref",
+          "ref": "Endpoint"
+        }
+      }
+    },
+    {
+      "name": "EndpointQueryRequest",
+      "source": "#/components/schemas/EndpointQueryRequest",
+      "kind": "object",
+      "fields": [
+        {
+          "name": "query",
+          "type": {
+            "kind": "primitive",
+            "primitive": "any"
+          },
+          "required": true
+        },
+        {
+          "name": "paginationContext",
+          "type": {
+            "kind": "ref",
+            "ref": "PaginationContext"
+          }
+        }
+      ]
+    },
+    {
+      "name": "EnumerateEndpointsResponse",
+      "source": "#/components/schemas/EnumerateEndpointsResponse",
+      "kind": "object",
+      "fields": [
+        {
+          "name": "results",
+          "type": {
+            "kind": "ref",
+            "ref": "EndpointList"
+          },
+          "required": true
+        },
+        {
+          "name": "paginationContext",
+          "type": {
+            "kind": "ref",
+            "ref": "PaginationContext"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Error",
+      "source": "#/components/schemas/Error",
+      "kind": "object",
+      "description": "The one Port OS error shape.",
+      "fields": [
+        {
+          "name": "family",
+          "type": {
+            "kind": "ref",
+            "ref": "ErrorFamily"
+          },
+          "required": true
+        },
+        {
+          "name": "code",
+          "type": {
+            "kind": "ref",
+            "ref": "ErrorCode"
+          },
+          "required": true
+        },
+        {
+          "name": "message",
+          "type": {
+            "kind": "primitive",
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "details",
+          "type": {
+            "kind": "map",
+            "values": {
+              "kind": "primitive",
+              "primitive": "any"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ErrorCode",
+      "source": "#/components/schemas/ErrorCode",
+      "kind": "enum",
+      "enumBase": "string",
+      "values": [
+        {
+          "value": "BAD_REQUEST"
+        },
+        {
+          "value": "NOT_FOUND",
+          "description": "The resource does not exist."
+        },
+        {
+          "value": "OLD_CODE",
+          "deprecated": true
+        },
+        {
+          "value": "rate.limited"
+        }
+      ]
+    },
+    {
+      "name": "ErrorFamily",
+      "source": "#/components/schemas/ErrorFamily",
+      "kind": "enum",
+      "enumBase": "string",
+      "values": [
+        {
+          "value": "BAD_REQUEST"
+        },
+        {
+          "value": "NOT_FOUND"
+        }
+      ]
+    },
+    {
+      "name": "Labels",
+      "source": "#/components/schemas/Labels",
+      "kind": "object",
+      "fields": [
+        {
+          "name": "owner",
+          "type": {
+            "kind": "primitive",
+            "primitive": "string"
+          }
+        }
+      ],
+      "additionalProperties": {
+        "kind": "primitive",
+        "primitive": "string"
+      }
+    },
+    {
+      "name": "MessageHeader",
+      "source": "#/components/schemas/MessageHeader",
+      "kind": "object",
+      "fields": [
+        {
+          "name": "name",
+          "type": {
+            "kind": "primitive",
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "namespace",
+          "type": {
+            "kind": "primitive",
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "version",
+          "type": {
+            "kind": "primitive",
+            "primitive": "string"
+          },
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "MessageTarget",
+      "source": "#/components/schemas/MessageTarget",
+      "kind": "object",
+      "fields": [
+        {
+          "name": "type",
+          "type": {
+            "kind": "primitive",
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "id",
+          "type": {
+            "kind": "primitive",
+            "primitive": "string"
+          },
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "Metadata",
+      "source": "#/components/schemas/Metadata",
+      "kind": "object",
+      "additionalProperties": {
+        "kind": "primitive",
+        "primitive": "string"
+      }
+    },
+    {
+      "name": "PaginationContext",
+      "source": "#/components/schemas/PaginationContext",
+      "kind": "object",
+      "fields": [
+        {
+          "name": "nextToken",
+          "type": {
+            "kind": "primitive",
+            "primitive": "string"
+          }
+        },
+        {
+          "name": "maxResults",
+          "type": {
+            "kind": "primitive",
+            "primitive": "integer"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pet",
+      "source": "#/components/schemas/Pet",
+      "kind": "union",
+      "discriminator": {
+        "property": "kind",
+        "mapping": {
+          "cat": "Cat",
+          "dog": "Dog",
+          "puppy": "Dog"
+        }
+      },
+      "variants": [
+        {
+          "kind": "ref",
+          "ref": "Cat"
+        },
+        {
+          "kind": "ref",
+          "ref": "Dog"
+        }
+      ]
+    },
+    {
+      "name": "PowerAttribute",
+      "source": "capability:power@1.0/attributes/power",
+      "kind": "object",
+      "fields": [
+        {
+          "name": "value",
+          "type": {
+            "kind": "ref",
+            "ref": "PowerState"
+          },
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "PowerState",
+      "source": "capability:power@1.0/attributes/power/value",
+      "kind": "enum",
+      "enumBase": "string",
+      "values": [
+        {
+          "value": "ON"
+        },
+        {
+          "value": "OFF"
+        }
+      ]
+    },
+    {
+      "name": "PowerTurnOffEnvelope",
+      "source": "#/components/schemas/PowerTurnOffEnvelope",
+      "kind": "object",
+      "fields": [
+        {
+          "name": "header",
+          "type": {
+            "kind": "ref",
+            "ref": "PowerTurnOffEnvelopeHeader"
+          },
+          "required": true
+        },
+        {
+          "name": "body",
+          "type": {
+            "kind": "ref",
+            "ref": "PowerTurnOffMessage"
+          },
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "PowerTurnOffEnvelopeHeader",
+      "source": "#/components/schemas/PowerTurnOffEnvelope/properties/header",
+      "kind": "object",
+      "fields": [
+        {
+          "name": "namespace",
+          "type": {
+            "kind": "ref",
+            "ref": "PowerTurnOffEnvelopeHeaderNamespace"
+          },
+          "required": true
+        },
+        {
+          "name": "name",
+          "type": {
+            "kind": "ref",
+            "ref": "PowerTurnOffEnvelopeHeaderName"
+          },
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "PowerTurnOffEnvelopeHeaderName",
+      "source": "#/components/schemas/PowerTurnOffEnvelope/properties/header/properties/name",
+      "kind": "enum",
+      "enumBase": "string",
+      "values": [
+        {
+          "value": "turn-off"
+        }
+      ]
+    },
+    {
+      "name": "PowerTurnOffEnvelopeHeaderNamespace",
+      "source": "#/components/schemas/PowerTurnOffEnvelope/properties/header/properties/namespace",
+      "kind": "enum",
+      "enumBase": "string",
+      "values": [
+        {
+          "value": "port1/systems/zero/capability-interfaces/power"
+        }
+      ]
+    },
+    {
+      "name": "PowerTurnOffMessage",
+      "source": "capability:power@1.0/messages/turn-off",
+      "kind": "object"
+    },
+    {
+      "name": "PowerTurnOnEnvelope",
+      "source": "#/components/schemas/PowerTurnOnEnvelope",
+      "kind": "object",
+      "fields": [
+        {
+          "name": "header",
+          "type": {
+            "kind": "ref",
+            "ref": "MessageHeader"
+          },
+          "required": true
+        },
+        {
+          "name": "body",
+          "type": {
+            "kind": "ref",
+            "ref": "PowerTurnOnMessage"
+          },
+          "required": true
+        }
+      ],
+      "description": "Envelope whose header is the generic MessageHeader: the guard derives header constants from the capability message whose payload is the body."
+    },
+    {
+      "name": "PowerTurnOnMessage",
+      "source": "capability:power@1.0/messages/turn-on",
+      "kind": "object",
+      "fields": [
+        {
+          "name": "transition",
+          "type": {
+            "kind": "primitive",
+            "primitive": "integer"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Priority",
+      "source": "#/components/schemas/Priority",
+      "kind": "enum",
+      "enumBase": "integer",
+      "values": [
+        {
+          "value": 1
+        },
+        {
+          "value": 2
+        }
+      ]
+    },
+    {
+      "name": "Promise",
+      "source": "#/components/schemas/Promise",
+      "kind": "object",
+      "description": "A name that would shadow a global.",
+      "deprecated": true,
+      "fields": [
+        {
+          "name": "due",
+          "type": {
+            "kind": "ref",
+            "ref": "Timestamp",
+            "nullable": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "StringOrNumber",
+      "source": "#/components/schemas/StringOrNumber",
+      "kind": "union",
+      "variants": [
+        {
+          "kind": "primitive",
+          "primitive": "string"
+        },
+        {
+          "kind": "primitive",
+          "primitive": "number"
+        }
+      ]
+    },
+    {
+      "name": "Timestamp",
+      "source": "#/components/schemas/Timestamp",
+      "kind": "alias",
+      "target": {
+        "kind": "primitive",
+        "primitive": "string",
+        "format": "date-time"
+      }
+    },
+    {
+      "name": "TokenRequest",
+      "source": "#/components/schemas/TokenRequest",
+      "kind": "object",
+      "fields": [
+        {
+          "name": "grant_type",
+          "type": {
+            "kind": "primitive",
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "refresh_token",
+          "type": {
+            "kind": "primitive",
+            "primitive": "string"
+          }
+        }
+      ]
+    },
+    {
+      "name": "TypeValue",
+      "source": "#/components/schemas/TypeValue",
+      "kind": "object",
+      "fields": [
+        {
+          "name": "type",
+          "type": {
+            "kind": "primitive",
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "value",
+          "type": {
+            "kind": "primitive",
+            "primitive": "string"
+          },
+          "required": true
+        }
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "operationId": "deleteSimulator",
+      "group": "endpointSimulators",
+      "tag": "Endpoint Simulators",
+      "httpMethod": "DELETE",
+      "path": "/endpoint-simulators",
+      "summary": "Delete a simulator",
+      "requestBody": {
+        "contentType": "application/json",
+        "type": {
+          "kind": "ref",
+          "ref": "DeleteSimulatorRequest"
+        },
+        "required": true
+      },
+      "responses": [
+        {
+          "status": "200",
+          "description": "Deleted."
+        },
+        {
+          "status": "404",
+          "contentType": "application/json",
+          "type": {
+            "kind": "ref",
+            "ref": "Error"
+          }
+        }
+      ],
+      "auth": "bearer",
+      "idempotent": true
+    },
+    {
+      "operationId": "endpointQuery",
+      "group": "endpoints",
+      "tag": "Endpoints",
+      "httpMethod": "POST",
+      "path": "/endpoint-query",
+      "requestBody": {
+        "contentType": "application/json",
+        "type": {
+          "kind": "ref",
+          "ref": "EndpointQueryRequest"
+        },
+        "required": true
+      },
+      "responses": [
+        {
+          "status": "200",
+          "contentType": "application/json",
+          "type": {
+            "kind": "ref",
+            "ref": "EnumerateEndpointsResponse"
+          }
+        }
+      ],
+      "success": {
+        "kind": "ref",
+        "ref": "EnumerateEndpointsResponse"
+      },
+      "auth": "bearer",
+      "scopes": [
+        "endpoint:read"
+      ],
+      "pagination": {
+        "requestParam": "paginationContext.nextToken",
+        "responseField": "nextToken",
+        "responseContainer": "paginationContext",
+        "itemsField": "results"
+      },
+      "idempotent": false
+    },
+    {
+      "operationId": "enumerateEndpoints",
+      "group": "endpoints",
+      "tag": "Endpoints",
+      "httpMethod": "GET",
+      "path": "/endpoints",
+      "summary": "List endpoints",
+      "description": "Lists the caller's endpoints.\n\nUse `expand` for attributes.",
+      "queryParams": [
+        {
+          "name": "id",
+          "description": "Exact endpoint id.",
+          "type": {
+            "kind": "primitive",
+            "primitive": "string"
+          }
+        },
+        {
+          "name": "nextToken",
+          "type": {
+            "kind": "primitive",
+            "primitive": "string"
+          }
+        },
+        {
+          "name": "maxResults",
+          "type": {
+            "kind": "primitive",
+            "primitive": "integer"
+          }
+        },
+        {
+          "name": "expand",
+          "type": {
+            "kind": "array",
+            "items": {
+              "kind": "primitive",
+              "primitive": "string"
+            }
+          },
+          "explode": true
+        },
+        {
+          "name": "owner.id",
+          "type": {
+            "kind": "primitive",
+            "primitive": "string"
+          },
+          "deprecated": true
+        }
+      ],
+      "responses": [
+        {
+          "status": "200",
+          "contentType": "application/json",
+          "type": {
+            "kind": "ref",
+            "ref": "EnumerateEndpointsResponse"
+          }
+        }
+      ],
+      "success": {
+        "kind": "ref",
+        "ref": "EnumerateEndpointsResponse"
+      },
+      "auth": "bearer",
+      "scopes": [
+        "endpoint:read"
+      ],
+      "pagination": {
+        "requestParam": "nextToken",
+        "responseField": "nextToken",
+        "responseContainer": "paginationContext",
+        "itemsField": "results",
+        "pageSizeParam": "maxResults"
+      },
+      "idempotent": true
+    },
+    {
+      "operationId": "getMetrics",
+      "group": "infrastructure",
+      "tag": "Infrastructure",
+      "httpMethod": "GET",
+      "path": "/metrics",
+      "deprecated": true,
+      "responses": [
+        {
+          "status": "200",
+          "contentType": "text/plain"
+        }
+      ],
+      "auth": "none",
+      "idempotent": true
+    },
+    {
+      "operationId": "sendMessage",
+      "group": "messages",
+      "tag": "Messages",
+      "httpMethod": "POST",
+      "path": "/messages",
+      "headerParams": [
+        {
+          "name": "Idempotency-Key",
+          "type": {
+            "kind": "primitive",
+            "primitive": "string"
+          },
+          "required": true
+        }
+      ],
+      "requestBody": {
+        "contentType": "application/json",
+        "type": {
+          "kind": "ref",
+          "ref": "CreateMessageRequest"
+        },
+        "required": true
+      },
+      "responses": [
+        {
+          "status": "200",
+          "contentType": "application/json",
+          "type": {
+            "kind": "ref",
+            "ref": "CreateMessageResponse"
+          }
+        }
+      ],
+      "success": {
+        "kind": "ref",
+        "ref": "CreateMessageResponse"
+      },
+      "auth": "bearer",
+      "scopes": [
+        "message:send"
+      ],
+      "idempotent": true
+    },
+    {
+      "operationId": "deleteSubscription",
+      "group": "subscriptions",
+      "tag": "Subscriptions",
+      "httpMethod": "DELETE",
+      "path": "/{namespace}/{principalType}/{principalId}/subscriptions/{subscriptionId}",
+      "pathParams": [
+        {
+          "name": "namespace",
+          "type": {
+            "kind": "primitive",
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "principalType",
+          "type": {
+            "kind": "primitive",
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "principalId",
+          "type": {
+            "kind": "primitive",
+            "primitive": "string"
+          },
+          "required": true
+        },
+        {
+          "name": "subscriptionId",
+          "type": {
+            "kind": "primitive",
+            "primitive": "string"
+          },
+          "required": true
+        }
+      ],
+      "responses": [
+        {
+          "status": "204"
+        }
+      ],
+      "auth": "bearer",
+      "idempotent": true
+    },
+    {
+      "operationId": "generateToken",
+      "group": "tokens",
+      "tag": "Tokens",
+      "httpMethod": "POST",
+      "path": "/auth/token",
+      "requestBody": {
+        "contentType": "application/x-www-form-urlencoded",
+        "type": {
+          "kind": "ref",
+          "ref": "TokenRequest"
+        },
+        "required": true
+      },
+      "responses": [
+        {
+          "status": "200",
+          "contentType": "application/json",
+          "type": {
+            "kind": "map",
+            "values": {
+              "kind": "primitive",
+              "primitive": "any"
+            }
+          }
+        }
+      ],
+      "success": {
+        "kind": "map",
+        "values": {
+          "kind": "primitive",
+          "primitive": "any"
+        }
+      },
+      "auth": "none",
+      "idempotent": false
+    }
+  ],
+  "capabilities": [
+    {
+      "name": "brightness",
+      "version": "1.0",
+      "namespace": "port1/systems/zero/capability-interfaces/brightness",
+      "description": "Brightness sets a light's level.",
+      "messages": [
+        {
+          "name": "set-brightness",
+          "direction": "in",
+          "payload": {
+            "kind": "ref",
+            "ref": "BrightnessSetBrightnessMessage"
+          }
+        }
+      ],
+      "attributes": [
+        {
+          "name": "brightness",
+          "type": {
+            "kind": "primitive",
+            "primitive": "integer"
+          }
+        }
+      ]
+    },
+    {
+      "name": "power",
+      "version": "1.0",
+      "namespace": "port1/systems/zero/capability-interfaces/power",
+      "description": "Power turns a device on or off.",
+      "messages": [
+        {
+          "name": "turn-off",
+          "direction": "in",
+          "payload": {
+            "kind": "ref",
+            "ref": "PowerTurnOffMessage"
+          }
+        },
+        {
+          "name": "turn-on",
+          "description": "Turn the device on.",
+          "direction": "both",
+          "payload": {
+            "kind": "ref",
+            "ref": "PowerTurnOnMessage"
+          }
+        },
+        {
+          "name": "power-changed",
+          "direction": "out",
+          "payload": {
+            "kind": "ref",
+            "ref": "PowerTurnOffMessage"
+          }
+        }
+      ],
+      "attributes": [
+        {
+          "name": "power",
+          "description": "The power state.",
+          "type": {
+            "kind": "ref",
+            "ref": "PowerAttribute"
+          }
+        }
+      ]
+    },
+    {
+      "name": "power",
+      "version": "2.0",
+      "namespace": "port1/systems/zero/capability-interfaces/power",
+      "messages": [
+        {
+          "name": "turn-off",
+          "direction": "in",
+          "payload": {
+            "kind": "ref",
+            "ref": "PowerTurnOffMessage"
+          }
+        }
+      ],
+      "attributes": []
+    },
+    {
+      "name": "switch",
+      "version": "1.0",
+      "namespace": "port1/systems/zero/capability-interfaces/switch",
+      "messages": [
+        {
+          "name": "toggle",
+          "direction": "in",
+          "payload": {
+            "kind": "ref",
+            "ref": "PowerTurnOffMessage"
+          }
+        }
+      ],
+      "attributes": [],
+      "configuration": {
+        "kind": "ref",
+        "ref": "TypeValue"
+      }
+    }
+  ],
+  "errorCodes": [
+    {
+      "value": "BAD_REQUEST"
+    },
+    {
+      "value": "NOT_FOUND"
+    }
+  ],
+  "errorFamilies": [
+    {
+      "value": "BAD_REQUEST"
+    },
+    {
+      "value": "NOT_FOUND"
+    }
+  ]
+}
